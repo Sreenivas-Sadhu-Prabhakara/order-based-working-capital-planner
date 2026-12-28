@@ -23,7 +23,9 @@ It runs in your browser: a single static page, no build step, no account, no net
     gap, the tool says so.
   - **Breakeven price**: the sum of all costs. Profit and margin at your price.
   - **Borrowing cost** (optional): simple interest on the end-of-day shortfall at your own rate per
-    month (30-day month, not compounded), and profit after interest.
+    month (30-day month, not compounded), and profit after interest. This is the least borrowing
+    can cost at that rate; a loan of the whole gap for the whole time, full-month charging or fees
+    cost more.
   - **Late-payment test** (optional): every buyer payment after the order date moves later by N
     days; the gap, days short, advance and interest are worked again.
 - Print or save the plan as a PDF, for example to take to a lender.
@@ -75,12 +77,14 @@ is the smallest one that works.
   except through the cash you say you can put in.
 - It assumes the buyer pays in full on the dates you enter and nothing is rejected or cancelled.
   Use the late-payment test to see what a delay does.
-- Interest is a simple estimate. A real lender's interest method, fees, and repayment schedule will
-  differ, and the tool does not compound interest or add it to the cash balance.
+- Interest is a simple estimate and a floor: it charges only on each day's end-of-day shortfall. A
+  real lender's interest method, fees, and repayment schedule will cost more, and the tool does not
+  compound interest or add it to the cash balance.
 - Tax on the price or the costs is not modelled: enter the amounts that actually leave and reach
   your hands.
 - Amounts are exact to the paisa or centavo. Interest is rounded half away from zero to the
-  paisa; percentages to one decimal. Switching ₹ and ₱ changes the sign only.
+  paisa; percentages to one decimal, half away from zero, except the advance to ask for, which is
+  rounded up so that asking for that percentage is never less than the amount. Switching ₹ and ₱ changes the sign only.
 - Your plan is kept in this browser's local storage on this device. Anyone who can use this browser
   profile can read it; clearing site data deletes it. Other devices do not see it. Two windows of
   the same browser stay in step; separate devices cannot. If the stored plan is damaged, the tool

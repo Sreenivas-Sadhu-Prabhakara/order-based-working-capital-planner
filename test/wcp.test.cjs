@@ -39,7 +39,7 @@ test("worked example: gap, dates, days short, breakeven, interest, advance", () 
   assert.equal(b.advanceNow, R(24000));
   assert.equal(b.advance.extra, R(58000));
   assert.equal(b.advanceTotal, R(82000));
-  assert.equal(b.advancePct, "68.3");
+  assert.equal(b.advancePct, "68.4"); // 68.33...% rounded up: 68.3% of the price would be Rs 81,960
   assert.deepEqual(b.advance.moved, [{ label: "Balance", day: W.day("2027-03-15"), from: R(96000), to: R(38000) }]);
   assert.equal(b.final, R(38000));
 });
@@ -95,7 +95,7 @@ test("trap: an extra advance comes off the latest payments first, and a partial 
   assert.equal(b.gap, R(20));
   assert.equal(b.advance.extra, R(20));
   assert.equal(b.advanceNow, 0n);
-  assert.equal(b.advancePct, "33.3");
+  assert.equal(b.advancePct, "33.4"); // 33.33...% rounded up
   assert.deepEqual(b.advance.moved.map((x) => [x.label, x.from, x.to]), [["Final", R(10), 0n], ["Milestone", R(50), R(40)]]);
 });
 
@@ -197,4 +197,47 @@ test("stored state: only this tool's shape is accepted", () => {
   assert.equal(odd.cur, "INR");
   assert.equal(odd.o.price, "");
   assert.equal(odd.pays[0].amount, "");
+});
+
+test("review: the advance percentage is rounded up, so asking for it is never less than the amount", () => {
+  assert.equal(W.pct1Up(82000n, 120000n), "68.4");
+  assert.equal(W.pct1Up(60n, 100n), "60.0"); // exact stays exact
+  assert.equal(W.pct1Up(1n, 1000000n), "0.1");
+  assert.equal(W.pct1Up(0n, 5n), "0.0");
+  // PHP case: P29,049.89 of P45,500.50 is 63.845...%; 63.8% would be P20.57 short.
+  const st = W.emptyState(); st.cur = "PHP";
+  Object.assign(st.o, { date: "2028-02-27", price: "45,500.50", cash: "1,234.56" });
+  st.pays = [Object.assign(W.blankPay("a"), { date: "2028-02-27", amount: "4,550.05" }), Object.assign(W.blankPay("b"), { date: "2028-04-30", amount: "40,950.45" })];
+  st.costs = [Object.assign(W.blankCost("m"), { kind: "material", date: "2028-02-28", amount: "12,000.10" }),
+    Object.assign(W.blankCost("o"), { kind: "other", date: "2028-03-01", amount: "999.99" }),
+    Object.assign(W.blankCost("w"), { kind: "wages", date: "2028-02-29", amount: "4,321.09", times: "4", every: "14" })];
+  const b = W.plan(st).base;
+  assert.equal(b.advanceTotal, 2904989n);
+  assert.equal(b.advancePct, "63.9");
+  const asked = (pct) => W.divRound(4550050n * BigInt(pct), 1000n); // price x pct/100, pct in tenths
+  assert.ok(asked(639) >= b.advanceTotal);
+  assert.ok(asked(638) < b.advanceTotal);
+});
+
+test("review: a short spell, a recovery, then a deeper dip inside a later day: the spell ends at the last dip", () => {
+  const st = W.emptyState();
+  Object.assign(st.o, { date: "2027-01-04", price: "1,00,000", cash: "0" });
+  st.pays = [["2027-01-04", "30,000"], ["2027-01-10", "30,000"], ["2027-02-01", "40,000"]].map((x, i) => Object.assign(W.blankPay("p" + i), { date: x[0], amount: x[1] }));
+  st.costs = [Object.assign(W.blankCost("y"), { kind: "material", date: "2027-01-05", amount: "35,000" }),
+    Object.assign(W.blankCost("w"), { kind: "wages", date: "2027-02-01", amount: "40,000" })]; // wages in the morning, buyer pays that evening
+  const b = W.plan(st).base;
+  assert.equal(b.gap, R(15000));
+  assert.equal(W.iso(b.gapDay), "2027-02-01");
+  assert.equal(W.iso(b.firstShort), "2027-01-05");
+  assert.equal(W.iso(b.endsOn), "2027-02-01"); // was 2027-01-10, before the deepest dip
+  assert.equal(b.daysShort, 5);
+  assert.equal(b.onOff, true);
+  assert.equal(W.plan(example()).base.onOff, false); // one unbroken spell
+});
+
+test("review: the rate cap is stated in percent, not in the internal hundredths", () => {
+  const st = example(); st.o.rate = "100.01";
+  assert.deepEqual(W.plan(st).errors, ["Borrowing rate cannot be more than 100%."]);
+  st.o.late = "366";
+  assert.match(W.plan(st).errors.join(), /Late-payment test \(days\) cannot be more than 365\./);
 });

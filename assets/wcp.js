@@ -33,7 +33,7 @@
     var r = parse(s, PLACES[kind]);
     if (r.err) { errs.push(label + ": “" + String(s).trim() + "” — " + r.err + "."); return null; }
     if (o.positive && r.v === 0n) { errs.push(label + " must be more than 0."); return null; }
-    if (o.max !== undefined && r.v > BigInt(o.max)) { errs.push(label + " cannot be more than " + o.max + "."); return null; }
+    if (o.max !== undefined && r.v > BigInt(o.max)) { errs.push(label + " cannot be more than " + (kind === "pct" ? minor(BigInt(o.max)).replace(/\.00$/, "") + "%" : o.max) + "."); return null; }
     return r.v; // money: minor units; int: the integer; pct: hundredths of a percent
   }
 
@@ -55,6 +55,8 @@
     var t = divRound(n * 1000n, d), neg = t < 0n, s = abs(t).toString().padStart(2, "0");
     return (neg ? "-" : "") + s.slice(0, -1) + "." + s.slice(-1);
   }
+  /* The same for n >= 0, rounded up: an advance percentage rounded down would ask the buyer for too little. */
+  function pct1Up(n, d) { var s = ((n * 1000n + d - 1n) / d).toString().padStart(2, "0"); return s.slice(0, -1) + "." + s.slice(-1); }
 
   /* ---- state ---- */
   var KINDS = ["material", "wages", "other"];
@@ -141,8 +143,9 @@
   /* What the replay says: the gap, when it starts and ends, how long it lasts, and the interest on it. */
   function summarise(rows, rate) {
     var s = { gap: 0n, gapDay: null, firstShort: null, endsOn: null, never: false, daysShort: 0, area: 0n, interest: null, final: rows.length ? rows[rows.length - 1].bal : 0n };
-    var lastNeg = -1;
+    var lastNeg = -1, lastLow = -1;
     rows.forEach(function (r, i) {
+      if (r.low < 0n) lastLow = i;
       if (r.low < 0n && -r.low > s.gap) { s.gap = -r.low; s.gapDay = r.day; }
       if (r.low < 0n && s.firstShort === null) s.firstShort = r.day;
       if (r.bal < 0n) {
@@ -152,7 +155,9 @@
     });
     if (s.firstShort !== null) {
       if (lastNeg === rows.length - 1) s.never = true;
-      else s.endsOn = lastNeg >= 0 ? rows[lastNeg + 1].day : s.firstShort; // a dip inside one day closes the same day
+      // It ends after the last dip, whether that dip is at the end of a day or inside one (pay out, then the buyer pays).
+      else s.endsOn = lastLow > lastNeg ? rows[lastLow].day : rows[lastNeg + 1].day;
+      if (s.endsOn !== null) s.onOff = s.daysShort < s.endsOn - s.firstShort; // some days in between end at or above zero
     }
     // Simple interest on the end-of-day shortfall: rate % a month, a month counted as 30 days. Not compounded.
     if (rate !== null && !s.never) s.interest = divRound(s.area * rate, 100n * 100n * 30n);
@@ -190,7 +195,7 @@
     var adv = advanceNeeded(p.start, p.cash, pays, p.costs);
     var now = pays.filter(function (x) { return x.day === p.start; }).reduce(function (t, x) { return t + x.amount; }, 0n);
     s.rows = rows; s.advanceNow = now; s.advance = adv;
-    if (adv) { s.advanceTotal = now + adv.extra; s.advancePct = pct1(s.advanceTotal, p.price); }
+    if (adv) { s.advanceTotal = now + adv.extra; s.advancePct = pct1Up(s.advanceTotal, p.price); }
     return s;
   }
 
@@ -214,7 +219,7 @@
     return out;
   }
 
-  return { blank: blank, parse: parse, read: read, day: day, iso: iso, divRound: divRound, pct1: pct1, minor: minor,
+  return { blank: blank, parse: parse, read: read, day: day, iso: iso, divRound: divRound, pct1: pct1, pct1Up: pct1Up, minor: minor,
     emptyState: emptyState, blankPay: blankPay, blankCost: blankCost, cleanState: cleanState,
     readPlan: readPlan, timeline: timeline, summarise: summarise, shift: shift, advanceNeeded: advanceNeeded, plan: plan };
 });

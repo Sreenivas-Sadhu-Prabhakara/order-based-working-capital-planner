@@ -57,14 +57,14 @@
         <p>The tool lays every payment of the order on a calendar: what you pay out for material, wages and other costs, and what the buyer pays you. Starting from the cash you can put into the order, it adds and subtracts day by day. Nothing is looked up and no rate is built in. A blank box stops the calculation: type 0 where there really is none.</p>
         <ul>
           <li><strong>Same-day order.</strong> On the order date, the buyer's advance is counted first, because it is what lets you start. On every later date, money you pay out is counted <em>before</em> money you receive, so a payment that arrives later that day cannot hide a shortfall. If the buyer pays the same day you buy, you still need the money in hand first.</li>
-          <li><strong>Cash gap</strong> = the lowest the cash goes below zero, on any day. This is the most you would need to borrow.</li>
+          <li><strong>Cash gap</strong> = the lowest the cash goes below zero, on any day. This is the most you would need to borrow. If the cash goes below zero, comes back, and dips again, the plan says “short at times” and gives the dates from the first dip to the end of the last one.</li>
           <li><strong>Days short</strong> = the days your cash stays below zero at the end of the day.</li>
           <li><strong>Advance to ask for.</strong> The tool finds the smallest extra advance, paid on the order date, that keeps your cash at or above zero every day. The extra comes off the buyer's latest payments first, so the order price does not change. It is checked by replaying the whole plan with the new advance. If even the whole price paid up front does not close the gap, it says so: then the costs are more than the price plus your cash, and no advance can help.</li>
           <li><strong>Breakeven price</strong> = all the costs you entered. Below it, the order loses money however it is paid.</li>
-          <li><strong>Interest</strong> (only if you enter a rate): simple interest on the end-of-day shortfall, at your rate per month, with a month counted as 30 days. Not compounded. Rounded to the paisa or centavo. A shortfall that closes the same day costs no interest here, but you still need that money in hand.</li>
+          <li><strong>Interest</strong> (only if you enter a rate): simple interest on the end-of-day shortfall, at your rate per month, with a month counted as 30 days. Not compounded. Rounded to the paisa or centavo. A shortfall that closes the same day costs no interest here, but you still need that money in hand. This is the <em>least</em> borrowing can cost at your rate, so the profit after interest is the most you can keep: a loan of the whole gap for the whole time, a lender who charges for full months, or fees, all cost more.</li>
           <li><strong>Late-payment test</strong>: every buyer payment after the order date moves later by the days you enter. The advance does not move.</li>
         </ul>
-        <p>Amounts are kept exactly in paise or centavos. Percentages are rounded half away from zero to one decimal.</p>
+        <p>Amounts are kept exactly in paise or centavos. Percentages are rounded half away from zero to one decimal, except the advance to ask for, which is rounded <em>up</em>: asking for that percentage is never less than the amount shown.</p>
 
         <h2>Worked example with made-up numbers</h2>
         <p>These figures are invented to show the arithmetic. Do not copy them for your own orders.</p>
@@ -73,8 +73,8 @@
           <li>Costs: ₹45,000 + ₹8,000 + 6 × ₹6,000 + ₹3,000 = <strong>₹92,000</strong>, which is the breakeven price. Profit ₹28,000, 23.3% of the price.</li>
           <li>Cash: ₹10,000 + ₹24,000 = ₹34,000 on 4 January. After the yarn, −₹11,000 on 5 January. Then −₹17,000, −₹23,000, −₹31,000 (dyes), −₹37,000, −₹43,000, −₹49,000, and −₹58,000 on 13 February.</li>
           <li><strong>Cash gap ₹58,000</strong>, from 5 January until the balance arrives on 15 March: <strong>69 days short</strong>.</li>
-          <li><strong>Advance to ask for:</strong> ₹24,000 + ₹58,000 = <strong>₹82,000, 68.3%</strong> of the price. The balance falls to ₹38,000.</li>
-          <li>Borrowing the gap at 3% a month: the shortfall adds up to ₹29,91,000 rupee-days, so interest is ₹29,91,000 × 3% ÷ 30 = <strong>₹2,991</strong>. Profit after interest ₹25,009.</li>
+          <li><strong>Advance to ask for:</strong> ₹24,000 + ₹58,000 = <strong>₹82,000, 68.4%</strong> of the price (68.33…%, rounded up: 68.3% would be ₹81,960, ₹40 short). The balance falls to ₹38,000.</li>
+          <li>Borrowing the gap at 3% a month: the shortfall adds up to ₹29,91,000 rupee-days, so interest is ₹29,91,000 × 3% ÷ 30 = <strong>₹2,991</strong> at the least. Profit after interest ₹25,009 at most. Borrowing the whole ₹58,000 for all 69 days would cost ₹4,002.</li>
           <li>If the buyer pays 30 days late, the group is short for 99 days and interest rises to ₹4,731.</li>
         </ul>
 

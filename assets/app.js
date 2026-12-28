@@ -152,7 +152,7 @@
     var stress = card(h("h2", {}, "Stress test"), h("div", { className: "row2" },
         field("If the buyer pays late by", "days, optional", box(st.o, "late", { mode: "numeric", placeholder: "e.g. 30" })),
         field("Borrowing rate", "% a month, optional", box(st.o, "rate", { placeholder: "e.g. 3" }))),
-        h("p", { className: "fine" }, "The rate is your own figure: what a moneylender, MFI or bank would charge you. Interest is worked out simply, not compounded, on a 30-day month."));
+        h("p", { className: "fine" }, "The rate is your own figure: what a moneylender, MFI or bank would charge you. Interest is worked out simply, not compounded, on a 30-day month, and only on what you are short at the end of each day. That is the least borrowing can cost at this rate: a loan of the whole gap for the whole time, full-month charging or fees cost more."));
     stress.classList.add("noprint");
     return [stress,
       h("section", { className: "card", id: "result", "aria-live": "polite" }),
@@ -180,15 +180,15 @@
       ["  Material", money(m.totals.material)], ["  Wages", money(m.totals.wages)], ["  Other costs", money(m.totals.other)],
       ["Profit before interest", money(m.profit) + " (" + pct(m.marginPct) + " of the price)"],
       ["Cash gap (most you would need to borrow)", b.gap ? money(b.gap) + " on " + when(b.gapDay) : "None"],
-      ["Short from", b.firstShort === null ? "–" : when(b.firstShort) + (b.never ? ", and it never closes" : " until " + when(b.endsOn))],
+      ["Short from", b.firstShort === null ? "–" : when(b.firstShort) + (b.never ? ", and it never closes" : " until " + when(b.endsOn) + (b.onOff ? ", on and off" : ""))],
       ["Days short (end of day)", b.firstShort === null ? "0" : b.never ? "No end: cash is still below zero after the last payment" : String(b.daysShort)],
       ["Advance in your plan", money(b.advanceNow) + " (" + pct(W.pct1(b.advanceNow, p.price)) + ")"],
       ["Advance to ask for", !b.advance ? "No advance closes the gap" : b.advance.extra === 0n ? "Your plan's advance is enough" : money(b.advanceTotal) + " (" + pct(b.advancePct) + "), " + money(b.advance.extra) + " more"]
     ];
     if (b.advance && b.advance.moved.length) rows.push(["Comes off", b.advance.moved.map(function (x) { return x.label + " on " + when(x.day) + ": " + money(x.from) + " → " + money(x.to); }).join("; ")]);
     if (p.rate !== null) {
-      rows.push(["Interest at " + rateText(p.rate) + " a month", b.never ? "Not worked out: the shortfall has no end date" : money(b.interest)]);
-      if (!b.never) rows.push(["Profit after interest", money(m.afterInterest)]);
+      rows.push(["Interest at " + rateText(p.rate) + " a month, at the least", b.never ? "Not worked out: the shortfall has no end date" : money(b.interest)]);
+      if (!b.never) rows.push(["Profit after interest, at most", money(m.afterInterest)]);
     }
     kids.push(dl(rows));
     if (m.late) kids = kids.concat(lateBlock(m));
@@ -199,14 +199,17 @@
   function lowestBal(b) { return b.rows.reduce(function (mn, r) { return r.low < mn ? r.low : mn; }, b.rows[0].low); }
   function rateText(r) { return W.minor(r).replace(/\.?0+$/, "") + "%"; }
   function shortLine(b) {
-    return "Short from " + when(b.firstShort) + (b.never ? ", and the cash never comes back above zero in this plan." : b.daysShort === 0 ? ", closing the same day: the money must be in hand before the buyer pays." : " until " + when(b.endsOn) + ": " + days(b.daysShort) + ".");
+    if (b.never) return "Short from " + when(b.firstShort) + ", and the cash never comes back above zero in this plan.";
+    if (b.endsOn === b.firstShort) return "Short on " + when(b.firstShort) + ", closing the same day: the money must be in hand before the buyer pays.";
+    return (b.onOff ? "Short at times between " + when(b.firstShort) + " and " + when(b.endsOn) + ": " + days(b.daysShort) + " at the end of the day"
+      : "Short from " + when(b.firstShort) + " until " + when(b.endsOn) + ": " + days(b.daysShort)) + (b.daysShort === 0 ? "; each dip closes the same day, so the money must be in hand before the buyer pays." : ".");
   }
   function lateBlock(m) {
     var L = m.late, k = [h("h3", {}, "If the buyer pays " + days(Number(m.p.late)) + " late")];
     if (L.gap === 0n) k.push(verdict("good", "Your cash still stays at or above zero.", []));
     else k.push(verdict(L.advance ? "warnv" : "bad", "Short by up to " + money(L.gap) + " on " + when(L.gapDay) + ".", [shortLine(L),
       L.advance ? (L.advance.extra === 0n ? "Your plan's advance is still enough." : "Advance that covers the delay: " + money(L.advanceTotal) + " (" + pct(L.advancePct) + ").") : "No advance closes the gap.",
-      L.interest !== null ? "Interest at your rate: " + money(L.interest) + "; profit after interest " + money(L.afterInterest) + "." : ""].filter(Boolean)));
+      L.interest !== null ? "Interest at your rate, at the least: " + money(L.interest) + "; profit after interest, at most " + money(L.afterInterest) + "." : ""].filter(Boolean)));
     return k;
   }
   function dl(rows) {
