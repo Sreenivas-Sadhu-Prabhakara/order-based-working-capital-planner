@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Order cash-gap planner for artisans · Open MSME</title>
+  <meta name="description" content="Before you accept a big order, set the material and wage payments against the buyer's advance and payment dates to see how short of cash you will be, for how long, what advance to ask for, and the breakeven price. Free, in your browser, for artisans in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Order cash-gap planner for artisans · Open MSME">
+  <meta property="og:description" content="See the cash gap a big order opens, the advance that closes it, and the breakeven price, before you say yes.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">order cash gap</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero noprint">
+      <div class="wrap">
+        <div class="eyebrow">Craft · Working capital · India &amp; Philippines</div>
+        <h1>Will this order run you out of cash?</h1>
+        <p class="lede">A big order means buying material and paying wages now, and being paid later. Put in the dates and amounts, and see how short you will be, for how many days, what advance to ask the buyer for, and the price below which the order loses money.</p>
+        <div class="who">
+          <span class="pill">Artisans &amp; collectives</span>
+          <span class="pill">Your own figures, no fixed rates</span>
+          <span class="pill">Data stays in this browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="errors" id="store-msg" role="alert"></div>
+      <nav class="seg tabs noprint" aria-label="Sections">
+        <button type="button" data-tab="order">1 Order &amp; payments</button>
+        <button type="button" data-tab="costs">2 Costs</button>
+        <button type="button" data-tab="gap">3 Cash gap</button>
+        <button type="button" data-tab="help">How it works</button>
+      </nav>
+      <div id="panel"></div>
+
+      <section class="card prose" id="help" hidden>
+        <h2>How it works</h2>
+        <p>The tool lays every payment of the order on a calendar: what you pay out for material, wages and other costs, and what the buyer pays you. Starting from the cash you can put into the order, it adds and subtracts day by day. Nothing is looked up and no rate is built in. A blank box stops the calculation: type 0 where there really is none.</p>
+        <ul>
+          <li><strong>Same-day order.</strong> On the order date, the buyer's advance is counted first, because it is what lets you start. On every later date, money you pay out is counted <em>before</em> money you receive, so a payment that arrives later that day cannot hide a shortfall. If the buyer pays the same day you buy, you still need the money in hand first.</li>
+          <li><strong>Cash gap</strong> = the lowest the cash goes below zero, on any day. This is the most you would need to borrow.</li>
+          <li><strong>Days short</strong> = the days your cash stays below zero at the end of the day.</li>
+          <li><strong>Advance to ask for.</strong> The tool finds the smallest extra advance, paid on the order date, that keeps your cash at or above zero every day. The extra comes off the buyer's latest payments first, so the order price does not change. It is checked by replaying the whole plan with the new advance. If even the whole price paid up front does not close the gap, it says so: then the costs are more than the price plus your cash, and no advance can help.</li>
+          <li><strong>Breakeven price</strong> = all the costs you entered. Below it, the order loses money however it is paid.</li>
+          <li><strong>Interest</strong> (only if you enter a rate): simple interest on the end-of-day shortfall, at your rate per month, with a month counted as 30 days. Not compounded. Rounded to the paisa or centavo. A shortfall that closes the same day costs no interest here, but you still need that money in hand.</li>
+          <li><strong>Late-payment test</strong>: every buyer payment after the order date moves later by the days you enter. The advance does not move.</li>
+        </ul>
+        <p>Amounts are kept exactly in paise or centavos. Percentages are rounded half away from zero to one decimal.</p>
+
+        <h2>Worked example with made-up numbers</h2>
+        <p>These figures are invented to show the arithmetic. Do not copy them for your own orders.</p>
+        <p>A weaving group is offered an order of stoles for ₹1,20,000, placed on 4 January 2027. The buyer pays 20% (₹24,000) with the order and the balance of ₹96,000 on 15 March 2027. The group can put ₹10,000 of its own cash in. Costs: yarn ₹45,000 on 5 January, dyes ₹8,000 on 20 January, weavers' wages ₹6,000 every 7 days from 9 January, 6 times (to 13 February), and packing and freight ₹3,000 on 13 February.</p>
+        <ul>
+          <li>Costs: ₹45,000 + ₹8,000 + 6 × ₹6,000 + ₹3,000 = <strong>₹92,000</strong>, which is the breakeven price. Profit ₹28,000, 23.3% of the price.</li>
+          <li>Cash: ₹10,000 + ₹24,000 = ₹34,000 on 4 January. After the yarn, −₹11,000 on 5 January. Then −₹17,000, −₹23,000, −₹31,000 (dyes), −₹37,000, −₹43,000, −₹49,000, and −₹58,000 on 13 February.</li>
+          <li><strong>Cash gap ₹58,000</strong>, from 5 January until the balance arrives on 15 March: <strong>69 days short</strong>.</li>
+          <li><strong>Advance to ask for:</strong> ₹24,000 + ₹58,000 = <strong>₹82,000, 68.3%</strong> of the price. The balance falls to ₹38,000.</li>
+          <li>Borrowing the gap at 3% a month: the shortfall adds up to ₹29,91,000 rupee-days, so interest is ₹29,91,000 × 3% ÷ 30 = <strong>₹2,991</strong>. Profit after interest ₹25,009.</li>
+          <li>If the buyer pays 30 days late, the group is short for 99 days and interest rises to ₹4,731.</li>
+        </ul>
+
+        <h2>What it does not do</h2>
+        <ul>
+          <li>It does not know what your material or labour costs. Every figure is yours; check them against your last order.</li>
+          <li>It does not judge whether you can get a loan. If you take the plan to a bank, an MFI or a cooperative, the gap and the dates show how much you need and for how long. It does not check eligibility for <a href="https://financialservices.gov.in/index.php/pradhan-mantri-mudra-yojana-pmmy">Pradhan Mantri MUDRA Yojana</a> (India) or any microfinance product (Philippines), and the lender's real interest, fees and repayment terms will differ from the simple interest here.</li>
+          <li>It does not count tax on the price or on the costs. Enter the amounts that will actually leave and reach your hands.</li>
+          <li>It assumes the buyer pays in full on the dates you enter, and that the order is not cancelled or rejected. Use the late-payment test to see how a delay changes the gap.</li>
+          <li>It plans one order. Other orders, household spending and loans you already have are not included, except through the cash you say you can put in.</li>
+          <li>It does not convert currencies. Switching between ₹ and ₱ changes the sign only.</li>
+        </ul>
+        <div class="note">Your plan is kept only in this browser on this device. Clearing site data deletes it, and other devices do not see it. Use Print on the Cash gap tab to keep a copy.</div>
+        <p>Related Open MSME tools: price each piece with the <a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-Wage Craft Pricing Calculator</a>, list the material an order needs with the <a href="https://sreenivas-sadhu-prabhakara.github.io/craft-order-material-requirement-reorder/">Craft Order Material-Requirement Planner</a>, record what you pay artisans in the <a href="https://sreenivas-sadhu-prabhakara.github.io/artisan-payment-wage-ledger/">Artisan Payment &amp; Wage Ledger</a>, and in India track a buyer's delayed payment with the <a href="https://sreenivas-sadhu-prabhakara.github.io/msme-payment-clock-samadhaan/">MSME 45-day payment clock</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot noprint">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/wcp.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
